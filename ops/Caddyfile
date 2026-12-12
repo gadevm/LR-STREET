@@ -1,0 +1,27 @@
+{
+    email {$TLS_EMAIL}
+}
+
+{$SITE_DOMAIN} {
+    encode zstd gzip
+    request_body {
+        max_size 56MB
+    }
+    header {
+        X-Content-Type-Options nosniff
+        -Server
+    }
+    @pictures path_regexp photos ^/media/products/[a-f0-9]{32}\.webp$
+    handle @pictures {
+        uri strip_prefix /media
+        root * /srv/media
+        header Cache-Control "public, max-age=86400, immutable"
+        file_server
+    }
+    handle {
+        reverse_proxy web:8000 {
+            header_up X-LR-Client-IP {remote_host}
+            header_up X-Forwarded-Proto https
+        }
+    }
+}

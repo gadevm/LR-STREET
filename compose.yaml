@@ -1,0 +1,72 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: silver
+      POSTGRES_USER: silver
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a PostgreSQL password}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U silver -d silver"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    image: ${SILVER_IMAGE:-lr-street:local}
+    build: .
+    env_file: ${SILVER_ENV_FILE:-.env}
+    environment:
+      MEDIA_ROOT: /data/media
+    volumes:
+      - media:/data/media
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/healthz/', headers={'Host': __import__('os').environ['SITE_DOMAIN']}), timeout=3)"]
+      interval: 15s
+      timeout: 4s
+      retries: 10
+
+  worker:
+    image: ${SILVER_IMAGE:-lr-street:local}
+    env_file: ${SILVER_ENV_FILE:-.env}
+    environment:
+      MEDIA_ROOT: /data/media
+    command: ["python", "manage.py", "shop_worker"]
+    restart: unless-stopped
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set the shop domain}
+      TLS_EMAIL: ${TLS_EMAIL:?Set the TLS contact email}
+      NO_PROXY: web,db,localhost,127.0.0.1
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  postgres:
+  media:
+  caddy-data:
+  caddy-config:

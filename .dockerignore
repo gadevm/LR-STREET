@@ -1,0 +1,13 @@
+.git
+.github
+.env
+.env.*
+.venv
+**/__pycache__
+*.sqlite3
+media
+mail
+backups
+staticfiles
+/docs
+/browser-results
