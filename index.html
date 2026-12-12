@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta name="description" content="LR STREET — первая коллекция одежды. Wear your attitude.">
+  <title>LR STREET — Wear your attitude.</title>
+  <link rel="icon" href="logo_dark.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Crimson+Text&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="shell header-layout">
+      <a class="brand" href="#top" aria-label="LR STREET — на главную">
+        <img class="logo" src="logo_dark.png" width="52" height="52" alt="">
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="navigation" id="navigation" aria-label="Основное меню">
+        <a href="#collection">Коллекция</a>
+        <a href="#about">О бренде</a>
+        <button type="button" data-dialog="delivery">Доставка</button>
+      </nav>
+      <button class="cart" type="button" data-dialog="cart">Корзина (0)</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="slogan">
+      <div class="hero-background" aria-hidden="true">STREET</div>
+      <div class="shell hero-content">
+        <img class="logo hero-logo" src="logo_dark.png" width="380" height="380" alt="LR STREET" fetchpriority="high">
+        <h1 id="slogan" lang="en">Wear your attitude.</h1>
+        <a class="silver-button" href="#collection">Смотреть коллекцию</a>
+      </div>
+    </section>
+
+    <nav class="categories" aria-label="Категории коллекции">
+      <a href="#collection" data-category="streetwear" lang="en">Streetwear</a>
+      <a href="#collection" data-category="oversize" lang="en">Oversize</a>
+      <a href="#collection" data-category="casual" lang="en">Casual</a>
+      <a href="#collection" data-category="classic" lang="en">Classic</a>
+      <a href="#collection" data-category="accessories" lang="en">Accessories</a>
+    </nav>
+
+    <section id="collection" class="shell collection" aria-labelledby="collection-title" data-reveal>
+      <h2 class="metal" id="collection-title" lang="en">First Collection</h2>
+      <p class="collection-description">От повседневного Casual до элегантной классики — для тех, кто ценит комфорт, качество и индивидуальность.</p>
+      <div class="products">
+        <article class="product" data-categories="streetwear oversize casual">
+          <div class="product-image" aria-hidden="true"><span class="garment"></span></div>
+          <h3>Футболка Oversize</h3>
+          <p>3 490 ₽</p>
+        </article>
+        <article class="product" data-categories="streetwear oversize casual">
+          <div class="product-image" aria-hidden="true"><span class="garment"></span></div>
+          <h3>Худи Street</h3>
+          <p>6 990 ₽</p>
+        </article>
+        <article class="product" data-categories="classic casual">
+          <div class="product-image" aria-hidden="true"><span class="garment"></span></div>
+          <h3>Рубашка Classic</h3>
+          <p>4 790 ₽</p>
+        </article>
+        <article class="product" data-categories="streetwear accessories">
+          <div class="product-image" aria-hidden="true"><span class="garment"></span></div>
+          <h3>Кепка LR</h3>
+          <p>1 990 ₽</p>
+        </article>
+      </div>
+      <p class="visually-hidden" role="status" id="results"></p>
+    </section>
+
+    <section class="shell" id="about" aria-labelledby="manifest-title">
+      <div class="manifest" data-reveal>
+        <h2 class="metal" id="manifest-title">Не следуй за стилем —<br> создавай свой.</h2>
+        <p lang="en">LR STREET — WEAR YOUR ATTITUDE</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-layout">
+      <p>© LR STREET</p>
+      <p lang="en">Telegram · Instagram · Email</p>
+    </div>
+  </footer>
+
+  <dialog id="delivery" aria-labelledby="delivery-title">
+    <h2 class="metal" id="delivery-title">Доставка</h2>
+    <p>Информация о доставке появится здесь.</p>
+    <form method="dialog"><button class="silver-button">Закрыть</button></form>
+  </dialog>
+  <dialog id="cart" aria-labelledby="cart-title">
+    <h2 class="metal" id="cart-title">Корзина</h2>
+    <p>Корзина пока пуста.</p>
+    <form method="dialog"><button class="silver-button">Закрыть</button></form>
+  </dialog>
+</body>
+</html>
