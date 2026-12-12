@@ -43,7 +43,7 @@
       <div class="summary-row"><span>Товары</span><span>{{ quote.subtotal|money }}</span></div>
       {% if quote.discount %}<div class="summary-row"><span>Скидка</span><span>−{{ quote.discount|money }}</span></div>{% endif %}
       <div class="summary-row"><span>Доставка</span><span>{{ quote.delivery|money }}</span></div>
-      <div class="promo-row">{{ form.promo.as_field_group }}<button class="ghost" name="intent" value="quote" formnovalidate>Применить</button></div>
+      <div class="promo-row"><div class="promo-field">{{ form.promo.as_field_group }}</div><button class="ghost" name="intent" value="quote" formnovalidate>Применить</button></div>
       <div class="summary-row grand-total"><strong>Итого</strong><strong>{{ quote.total|money }}</strong></div>
       <label class="checkbox">{{ form.terms }} Принимаю <a href="{% url 'support' %}#terms" target="_blank" rel="noopener">условия продажи и обработки данных</a></label>
       {{ form.terms.errors }}

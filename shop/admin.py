@@ -98,7 +98,8 @@ class SilverAdmin(admin.AdminSite):
         count = orders.count()
         total = orders.aggregate(value=Sum("total"))["value"] or 0
         returned = refunds.aggregate(value=Sum("amount"))["value"] or 0
-        funnel = dict(Funnel.objects.filter(day__gte=first_day).values("step").annotate(
+        visits = Funnel.objects.filter(step="visit", day__gte=first_day).values("session")
+        funnel = dict(Funnel.objects.filter(day__gte=first_day, session__in=visits).values("step").annotate(
             count=Count("session", distinct=True),
         ).values_list("step", "count"))
         if test:
@@ -170,7 +171,7 @@ class RubleField(forms.DecimalField):
         return int(amount * 100) if amount is not None else None
 
     def has_changed(self, initial, data):
-        if self.disabled:
+        if self.disabled or (initial in self.empty_values and data in self.empty_values):
             return False
         try:
             return initial != self.clean(data)
@@ -482,7 +483,10 @@ class OrderAdmin(AdminGate):
 
     @admin.display(description="Сверка оплаты")
     def payment_check(self, obj):
-        return " · ".join(f"{payment.get_state_display()} {payment.problem}".strip() for payment in obj.payments.all()) or "—"
+        return " · ".join(
+            f"{payment.get_state_display()} {payment.provider_id or ''} {payment.problem}".strip()
+            for payment in obj.payments.all()
+        ) or "—"
 
     def change_view(self, request, object_id, form_url="", extra_context=None):
         obj = self.get_object(request, object_id)

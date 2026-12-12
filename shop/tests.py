@@ -1,5 +1,7 @@
 import re
 import uuid
+
+import pyotp
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
@@ -258,6 +260,59 @@ class CommerceTests(TestCase):
         self.assertEqual(order.total, 734000)
         self.assertEqual(self.client.post(path, form).status_code, 302)
         self.assertEqual(Order.objects.count(), 1)
+
+    def test_signed_in_buyer_creates_and_retrieves_their_order(self):
+        email = "account@example.invalid"
+        self.client.post(reverse("login"), {"action": "send", "email": email})
+        code = re.search(r"\b\d{6}\b", mail.outbox[-1].body).group()
+        self.client.post(reverse("login"), {"action": "verify", "code": code})
+        self.client.post(reverse("cart_change"), {"operation": "add", "variant": self.tee.pk})
+        checkout = reverse("checkout")
+        initial = self.client.get(checkout).context["form"].initial
+        response = self.client.post(checkout, {
+            "email": email, "recipient": "Учебный получатель", "phone": "+79990000000", "city": "Москва",
+            "pickup": "DEMO-MSK-01", "promo": "", "terms": "on", "quote": initial["quote"],
+            "checkout_key": initial["checkout_key"], "intent": "pay",
+        })
+        self.assertEqual(response.status_code, 302)
+        order = Order.objects.get()
+        self.assertEqual(order.customer, Customer.objects.get(email=email))
+        paid(order)
+        self.assertContains(self.client.get(reverse("account")), f"№{order.pk}")
+        self.assertNotContains(Client().get(reverse("order", args=[order.access_token])), order.email)
+
+    @override_settings(ADMIN_REQUIRE_OTP=True)
+    def test_staff_login_requires_totp_and_a_current_role(self):
+        password = "valid-test-password"
+        user = self.member("otp-manager", Employee.Role.MANAGER)
+        key = pyotp.random_base32()
+        Employee.objects.filter(user=user).update(otp_secret=key)
+        path = reverse("admin:login")
+        credentials = {"username": user.username, "password": password, "next": reverse("admin:index")}
+        self.assertEqual(self.client.post(path, credentials).status_code, 200)
+        credentials["otp"] = pyotp.TOTP(key).now()
+        self.assertEqual(self.client.post(path, credentials).status_code, 302)
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+        self.assertEqual(Client().post(path, credentials).status_code, 200)
+        User.objects.filter(pk=user.pk).update(is_staff=False)
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 302)
+
+    @override_settings(ADAPTERS="provider")
+    def test_cdek_widget_forwards_only_supported_pickup_query(self):
+        query = {"action": "byCoordinate", "country_code": "BY", "type": "POSTAMAT",
+                 "latitude_right_top": "56", "longitude_right_top": "38", "latitude_left_bottom": "55",
+                 "longitude_left_bottom": "37", "ignored": "ignored"}
+        points = [
+            {"code": "MSK1", "type": "PVZ", "is_handout": True, "location": {"country_code": "RU"}},
+            {"code": "MINSK1", "type": "PVZ", "is_handout": True, "location": {"country_code": "BY"}},
+        ]
+        with patch("shop.providers.cdek_get", return_value={"delivery_points": points}) as provider:
+            response = self.client.get(reverse("cdek_widget"), query)
+        self.assertEqual(response.json(), points[:1])
+        provider.assert_called_once_with("/deliverypoints/byPolygons", {
+            "country_code": "RU", "type": "PVZ", "is_handout": "true", "latitude_right_top": 56.0,
+            "longitude_right_top": 38.0, "latitude_left_bottom": 55.0, "longitude_left_bottom": 37.0,
+        })
 
     @override_settings(TELEGRAM_WEBHOOK_SECRET="test-hook-secret", TELEGRAM_BOT_USERNAME="silver_test_bot")
     def test_telegram_callbacks_check_roles_and_link_is_single_use(self):

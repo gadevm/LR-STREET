@@ -22,7 +22,7 @@ def record_event(session, step):
 
 
 def track(request, step):
-    if request.method == "HEAD" or request.user.is_staff:
+    if request.method == "HEAD" or request.user.is_staff or settings.ADAPTERS == "local" or settings.YOOKASSA_TEST:
         return
     record_event(browser_id(request), step)
 

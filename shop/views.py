@@ -236,10 +236,6 @@ def checkout(request):
         data["checkout_key"] = checkout_key or initial["checkout_key"]
         if intent != "pay":
             form = CheckoutForm(initial=data)
-        else:
-            errors = form.errors
-            form = CheckoutForm(data)
-            form._errors = errors
     return render(request, "shop/checkout.html", {"form": form, "quote": quote, "mode": mode,
                    "maps_key": settings.MAPS_BROWSER_KEY, "picked_label": data.get("pickup_label", "")})
 

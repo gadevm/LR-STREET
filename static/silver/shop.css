@@ -12,8 +12,8 @@ a, button, summary, input, select, textarea { outline-offset: 4px; }
 :focus-visible { outline: 2px solid var(--focus); }
 img { max-width: 100%; }
 h1, h2, h3 { text-wrap: balance; }
-.skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 20; padding: 1rem; background: #111; transform: translateY(-150%); }
-.skip-link:focus { transform: none; }
+.skip-link { position: fixed; top: .75rem; left: .75rem; z-index: 20; padding: 1rem; background: #111; transform: translateY(-150%); clip-path: inset(50%); }
+.skip-link:focus { transform: none; clip-path: none; }
 .brand { min-width: max-content; }
 .categories { display: flex; flex-wrap: wrap; }
 .categories a { flex: 1 1 150px; }
