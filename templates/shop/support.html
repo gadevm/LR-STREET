@@ -1,0 +1,23 @@
+{% extends "shop/base.html" %}
+{% load silver %}
+{% block title %}Поддержка · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page narrower flow">
+  <h1 class="metal">Поддержка</h1>
+  {% if store.support_email or store.support_telegram %}<div class="actions">
+    {% if store.support_telegram %}<a class="ghost" href="{{ store.support_telegram }}" rel="noreferrer">Telegram магазина</a>{% endif %}
+    {% if store.support_email %}<a class="ghost" href="mailto:{{ store.support_email }}">{{ store.support_email }}</a>{% endif %}
+  </div>{% else %}<p class="muted">Контакты магазина появятся перед запуском.</p>{% endif %}
+  <section class="panel flow" id="delivery"><h2>Доставка</h2>
+    {% if store.dispatch_text %}{{ store.dispatch_text|linebreaks }}{% endif %}
+    <p>Самовывоз из пункта СДЭК в России. {% if store.delivery_fee != None %}Доставка {{ store.delivery_fee|money }} за заказ.{% endif %}</p>
+    {% if store.free_delivery_from != None %}<p>Бесплатно при сумме товаров от {{ store.free_delivery_from|money }} после скидок.</p>{% endif %}
+  </section>
+  <section class="panel flow" id="returns"><h2>Возврат</h2>{% if store.return_text %}{{ store.return_text|linebreaks }}{% else %}<p>До отправки можно запросить отмену на странице заказа.</p>{% endif %}</section>
+  <section class="panel flow" id="terms"><h2>Условия продажи и данные</h2>
+    {% if store.seller_text %}{{ store.seller_text|linebreaks }}{% endif %}
+    {% if store.privacy_text %}{{ store.privacy_text|linebreaks }}{% endif %}
+    {% if demo_mode %}<p>Тестовая витрина с учебными данными. Для проверки используйте вымышленные контакты.</p>{% endif %}
+  </section>
+</section>
+{% endblock %}

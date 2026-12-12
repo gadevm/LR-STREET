@@ -1,0 +1,31 @@
+{% load silver %}
+{% if cart_rows %}
+<div class="cart-lines">
+  {% for row in cart_rows %}
+  <article class="cart-line">
+    {% if row.photo %}<img src="{% if row.photo.thumb %}{{ row.photo.thumb.url }}{% else %}{{ row.photo.image.url }}{% endif %}" width="88" height="105" alt="">{% endif %}
+    <div class="flow">
+      {% if row.variant %}
+      <a class="cart-name" href="{% url 'product' row.variant.product.slug %}">{{ row.variant.product.name }}</a>
+      <p class="muted">{{ row.variant.color }} · {{ row.variant.size }}</p>
+      <p>{{ row.total|money }}</p>
+      {% if not row.valid %}<p class="alert error">Доступно {{ row.variant.available }} шт.</p>{% endif %}
+      {% else %}<p>Вариант снят с продажи</p>{% endif %}
+      <form class="cart-controls" action="{% url 'cart_change' %}" method="post">
+        {% csrf_token %}<input type="hidden" name="variant" value="{{ row.key }}">
+        {% if drawer %}<input type="hidden" name="next" value="/cart/?open=1">{% endif %}
+        {% if row.variant.available %}
+        <label><span class="visually-hidden">Количество для {{ row.variant.product.name }}</span><input type="number" name="quantity" min="1" max="{{ row.variant.available }}" value="{{ row.quantity }}"></label>
+        <button class="text-link" name="operation" value="update">Обновить</button>
+        {% endif %}
+        <button class="text-link" name="operation" value="remove" formnovalidate>Удалить</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<div class="cart-bottom flow">
+  <div class="summary-row"><strong>Товары</strong><strong>{{ cart_total|money }}</strong></div>
+  {% if cart_valid and store_open %}<a class="silver-button" href="{% url 'checkout' %}">Оформить заказ</a>{% endif %}
+</div>
+{% else %}<div class="empty flow"><p>Корзина пуста.</p><a class="text-link" href="{% url 'catalog' %}">Смотреть коллекцию</a></div>{% endif %}

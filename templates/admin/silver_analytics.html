@@ -1,0 +1,33 @@
+{% extends "admin/base_site.html" %}
+{% load silver %}
+{% block content %}
+<form method="get" class="silver-admin-form">
+  <label>Дней <input name="days" type="number" value="{{ days }}" min="1" max="366"></label>
+  <label><input name="test" type="checkbox" value="1" {% if test %}checked{% endif %}> Тестовые заказы</label>
+  <button class="button">Применить</button>
+</form>
+<div class="silver-kpis">
+  <div>Оплачено заказов<strong>{{ count }}</strong></div>
+  <div>Оплаты<strong>{{ total|money }}</strong></div>
+  <div>Возвраты<strong>{{ returned|money }}</strong></div>
+  <div>За вычетом возвратов<strong>{{ net|money }}</strong></div>
+  <div>Средний чек<strong>{{ average|money }}</strong></div>
+</div>
+{% if not test %}
+<h2>Воронка</h2>
+<div class="silver-kpis">
+{% for label, count in steps %}<div>{{ label }}<strong>{{ count }}</strong></div>{% endfor %}
+<div>Конверсия<strong>{{ conversion }}</strong></div>
+</div>
+{% endif %}
+<h2>Продажи по товарам</h2>
+<div class="silver-scroll"><table><thead><tr><th>Товар</th><th>Штук</th><th>Продажи</th></tr></thead><tbody>
+{% for product in products %}<tr><td>{{ product.name }}</td><td>{{ product.count }}</td><td>{{ product.sales|money }}</td></tr>
+{% empty %}<tr><td colspan="3">За период покупок нет.</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Промокоды блогеров</h2>
+<div class="silver-scroll"><table><thead><tr><th>Код</th><th>Блогер</th><th>Оплаты</th><th>Продажи</th><th>Скидки</th><th>Доставка</th><th>Возвраты</th><th>Итого</th></tr></thead><tbody>
+{% for promo in promoters %}<tr><td>{{ promo.promo_code }}</td><td>{{ promo.promo_blogger }}</td><td>{{ promo.uses }}</td><td>{{ promo.gross|money }}</td><td>{{ promo.discounts|money }}</td><td>{{ promo.postage|money }}</td><td>{{ promo.refunds|money }}</td><td>{{ promo.net|money }}</td></tr>
+{% empty %}<tr><td colspan="8">За период применений нет.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

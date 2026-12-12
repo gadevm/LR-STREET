@@ -1,0 +1,61 @@
+{% extends "shop/base.html" %}
+{% load silver %}
+{% block title %}Заказ №{{ order.pk }} · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page narrower flow">
+  <div class="page-heading"><h1 class="metal">Заказ №{{ order.pk }}</h1>
+  {% if order.test %}<p class="muted">Тестовый заказ</p>{% endif %}</div>
+  <div class="panel flow">
+    <h2>{{ order.get_payment_state_display }}</h2>
+    <p>{{ order.get_state_display }}{% if order.refund_state %} · {{ order.get_refund_state_display }}{% endif %}</p>
+    {% if order.refunded_amount %}<p>Возврат {{ order.refunded_amount|money }}</p>{% endif %}
+    {% if order.reserve_active and order.payment_state == "waiting" and order.state != "paused" %}
+      <form method="post" action="{% url 'order_pay' order.access_token %}">{% csrf_token %}<button class="silver-button">Продолжить оплату</button></form>
+    {% endif %}
+    {% if order.tracking %}
+      <p>Трек СДЭК <strong data-tracking>{{ order.tracking }}</strong></p>
+      <div class="actions"><button type="button" class="ghost" data-copy-track>Скопировать</button>
+      <a class="text-link" rel="noreferrer" href="https://www.cdek.ru/ru/tracking/?order_id={{ order.tracking|urlencode }}">Отследить в СДЭК</a></div>
+    {% endif %}
+  </div>
+  <div class="panel flow">
+    <h2>Состав заказа</h2>
+    {% for line in order.lines.all %}<div class="summary-row">
+      <div>{{ line.name }}<span class="muted line-detail">{{ line.color }} · {{ line.size }} · {{ line.quantity }} шт. · {{ line.sku }}</span></div><strong>{{ line.total|money }}</strong>
+    </div>{% endfor %}
+    {% if order.discount %}<div class="summary-row"><span>Скидка</span><span>{{ order.discount|money }}</span></div>{% endif %}
+    <div class="summary-row"><span>Доставка</span><span>{{ order.delivery|money }}</span></div>
+    <div class="summary-row grand-total"><strong>Итого</strong><strong>{{ order.total|money }}</strong></div>
+    <p>СДЭК · {{ order.pickup_code }}<br>{{ order.pickup_city }}, {{ order.pickup_address }}</p>
+  </div>
+  <div class="panel flow">
+    <h2>Управление заказом</h2>
+    {% if order.state == "new" or order.state == "packing" %}
+    <details class="fold"><summary>Запросить отмену</summary>
+      {% if not can_manage %}<form method="post" action="{% url 'cancel_request' order.access_token %}" class="flow">
+        {% csrf_token %}<button class="ghost" name="action" value="send">Получить код по email</button>
+      </form>{% endif %}
+      <form method="post" action="{% url 'cancel_request' order.access_token %}" class="flow">
+        {% csrf_token %}
+        {% if not can_manage %}<label>Код из письма<input name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required></label>{% endif %}
+        <label>Причина<textarea name="reason" maxlength="500" rows="2" required></textarea></label>
+        <button class="ghost" name="action" value="confirm">Отправить запрос</button>
+      </form>
+    </details>
+    {% elif order.state == "shipped" or order.state == "done" %}<a class="text-link" href="{% url 'support' %}#returns">Оформить возврат</a>{% endif %}
+    <form method="post" action="{% url 'repeat_order' order.access_token %}">{% csrf_token %}<button class="ghost">Повторить покупку</button></form>
+    {% if telegram_bot %}
+    <form method="post" action="{% url 'link_telegram' order.access_token %}">{% csrf_token %}
+      {% if order.telegram_chat %}<button class="text-link" name="action" value="unlink">Отключить Telegram</button>
+      {% else %}<button class="text-link">Подключить уведомления в Telegram</button>{% endif %}
+    </form>
+    {% endif %}
+    <a class="text-link" href="{% url 'support' %}">Поддержка</a>
+  </div>
+  {% if reviews_to_write %}
+  <div class="panel flow"><h2>Оставить отзыв</h2>
+    {% for item in reviews_to_write %}<a class="text-link" href="{% url 'review' order.access_token item.slug %}">{{ item.name }}</a>{% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

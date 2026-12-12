@@ -1,0 +1,10 @@
+{% extends "shop/base.html" %}
+{% block title %}Отзыв · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page narrower flow">
+  <h1 class="metal">Отзыв о товаре</h1>
+  <form method="post" class="panel flow">{% csrf_token %}
+    <h2>{{ item.name }}</h2>{{ form.as_p }}<button class="silver-button">Отправить отзыв</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "admin/change_form.html" %}
+{% block content %}
+{{ block.super }}
+{% if can_act %}
+<div class="silver-admin-workflow module" id="order-workflow">
+<h2>Действия по заказу</h2>
+<form method="post" action="{% url 'admin:order_workflow' original.pk %}" class="silver-admin-form">
+  {% csrf_token %}
+  {% if original.state == "new" and original.payment_state == "paid" %}<button class="button" name="action" value="accept">Принять в сборку</button>{% endif %}
+  {% if original.state == "packing" %}
+  <p><label>Трек СДЭК <input type="text" name="tracking" maxlength="50" autocomplete="off"></label>
+  <button class="button" name="action" value="ship">Отметить отправленным</button></p>
+  {% endif %}
+  {% if original.state == "shipped" %}<button class="button" name="action" value="finish">Завершить заказ</button>{% endif %}
+  {% if original.state == "new" or original.state == "packing" %}
+  <p><label>Причина запроса отмены <textarea name="detail" maxlength="500" rows="2"></textarea></label>
+  <button class="button" name="action" value="cancel">Подтвердить запрос отмены</button></p>
+  {% endif %}
+  {% if is_owner and original.state == "paused" %}
+  <p>{{ original.cancel_reason }}</p>
+  <button class="button" name="action" value="approve">Одобрить отмену</button>
+  <p><label>Причина отклонения <textarea name="detail" maxlength="500" rows="2"></textarea></label>
+  <button class="button" name="action" value="reject">Отклонить запрос</button></p>
+  {% endif %}
+  {% if is_owner and original.paid_at %}
+  <p><label>ID подтверждённого возврата <input name="refund_id" maxlength="64"></label>
+  {% if original.test %}<label>Сумма учебного возврата, коп. <input name="amount" type="number" min="1"></label>{% endif %}
+  <button class="button" name="action" value="refund">Сверить возврат</button></p>
+  {% if original.refund_state == "refunded" and not original.stock_returned %}
+  <button class="button" name="action" value="restock">Подтвердить возврат товара на склад</button>
+  {% endif %}
+  {% endif %}
+</form>
+</div>
+{% endif %}
+{% endblock %}

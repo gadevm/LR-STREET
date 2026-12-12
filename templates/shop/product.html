@@ -1,0 +1,77 @@
+{% extends "shop/base.html" %}
+{% load silver %}
+{% block title %}{{ item.name }} · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page">
+  <a class="text-link back-link" href="{% url 'catalog' %}" data-catalog-back>← Коллекция</a>
+  {% if preview %}<p class="alert">Предпросмотр товара</p>{% endif %}
+  <div class="product-detail" data-product>
+    <div class="gallery" data-gallery>
+      {% if photos %}
+        <div class="gallery-stage" tabindex="0" aria-label="Галерея товара">
+          <img src="{{ photos.0.url }}" alt="{{ photos.0.alt }}" width="900" height="1060" data-main-photo>
+          <button type="button" class="gallery-control previous" aria-label="Предыдущая фотография" data-gallery-step="-1" hidden>‹</button>
+          <button type="button" class="gallery-control next" aria-label="Следующая фотография" data-gallery-step="1" hidden>›</button>
+        </div>
+        <div class="gallery-thumbs" data-gallery-thumbs></div>
+      {% else %}<div class="gallery-stage no-photo">Фото скоро</div>{% endif %}
+    </div>
+    <div class="product-info flow">
+      <h1 class="metal">{{ item.name }}</h1>
+      {% if variants %}
+      <div class="price-line" aria-live="polite">
+        <strong data-price>{{ default.current_price|money }}</strong>
+        <del data-old-price {% if not default.sale_price %}hidden{% endif %}>{{ default.price|money }}</del>
+        <span class="badge" data-sale {% if not default.sale_price %}hidden{% endif %}>SALE</span>
+      </div>
+      <form action="{% url 'cart_change' %}" method="post" class="flow" data-product-form>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <div data-select-fallback><label>Цвет и размер<select name="variant" data-variant>
+          {% for variant in variants %}<option value="{{ variant.pk }}" {% if variant.pk == default.pk %}selected{% endif %}>{{ variant.color }} · {{ variant.size }}{% if not variant.available %} — нет в наличии{% endif %}</option>{% endfor %}
+        </select></label></div>
+        <div class="variant-choices" hidden data-select-enhanced>
+          <label>Цвет<select data-color></select></label>
+          <label>Размер<select data-size></select></label>
+        </div>
+        <p class="muted" aria-live="polite" data-stock>{% if default.available %}В наличии {{ default.available }} шт.{% else %}Нет в наличии{% endif %}</p>
+        <p class="muted">Артикул <span data-sku>{{ default.sku }}</span></p>
+        {% if store_open and not preview %}
+        <div class="actions buy-buttons">
+          <button class="silver-button" name="operation" value="add" data-buy {% if not default.available %}disabled{% endif %}>В корзину</button>
+          <button class="ghost" name="operation" value="buy" data-buy {% if not default.available %}disabled{% endif %}>Купить сейчас</button>
+        </div>
+        {% endif %}
+      </form>
+      {% if not preview %}
+      <form method="post" action="{% url 'subscribe' item.slug %}" class="flow sub-form" data-subscribe {% if default.available %}hidden{% endif %}>
+        {% csrf_token %}
+        <input type="hidden" name="variant" value="{{ default.pk }}" data-subscribe-variant>
+        {% if not customer_signed_in %}<label>Email для уведомления<input name="email" type="email" required></label>{% endif %}
+        <button class="ghost">Уведомить о наличии</button>
+      </form>
+      {% endif %}
+      {% else %}<p class="muted">Нет в наличии</p>{% endif %}
+      {% if not preview %}
+      <form method="post" action="{% url 'toggle_favorite' item.slug %}">{% csrf_token %}
+        <button class="text-link" aria-pressed="{{ favorite|yesno:'true,false' }}">{% if favorite %}♥ В избранном{% else %}♡ В избранное{% endif %}</button>
+      </form>
+      {% endif %}
+      {% if item.description %}<div class="copy">{{ item.description|linebreaks }}</div>{% endif %}
+      {% if chart %}<details class="fold"><summary>Таблица размеров</summary>
+        <div class="copy"><p>Снимайте мерки сантиметровой лентой без натяжения. Сверьте обхват груди, талии и бёдер с таблицей.</p>{{ chart|linebreaks }}</div>
+      </details>{% endif %}
+    </div>
+  </div>
+  {{ variants_data|json_script:"variants-data" }}
+  {{ photos|json_script:"photos-data" }}
+  <section class="section-block flow" aria-labelledby="reviews-title">
+    <h2 class="metal" id="reviews-title">Отзывы</h2>
+    {% for review in reviews %}<article class="panel review"><strong>{{ review.public_name }}</strong><span> {{ review.rating }} / 5</span><p>{{ review.text|linebreaksbr }}</p></article>
+    {% empty %}<p class="muted">Отзывов пока нет.</p>{% endfor %}
+  </section>
+  {% if suggestions %}<section class="section-block flow"><h2 class="metal">Вам также понравится</h2>
+    {% include "shop/cards.html" with products=suggestions %}
+  </section>{% endif %}
+</section>
+{% endblock %}

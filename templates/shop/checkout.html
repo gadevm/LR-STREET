@@ -1,0 +1,59 @@
+{% extends "shop/base.html" %}
+{% load static silver %}
+{% block title %}Оформление · LR STREET{% endblock %}
+{% block head %}{% if not demo_mode and maps_key %}<script defer src="https://cdn.jsdelivr.net/npm/@cdek-it/widget@4.1.0/dist/cdek-widget.umd.js"></script>{% endif %}{% endblock %}
+{% block content %}
+<section class="shell page checkout-page">
+  <div class="page-heading"><h1 class="metal">Оформление заказа</h1></div>
+  {% if closed %}<p class="alert">Сейчас магазин не принимает новые заказы.</p><a class="text-link" href="{% url 'cart' %}">В корзину</a>
+  {% elif not quote %}<a class="text-link" href="{% url 'cart' %}">Проверить корзину</a>
+  {% else %}
+  {% if demo_mode %}<p class="alert">Тестовый магазин. ПВЗ учебные, оплата проходит без списания.</p>{% endif %}
+  {% if not customer_signed_in %}
+  <div class="actions checkout-auth"><a class="ghost" href="#contact">Продолжить без регистрации</a><a class="ghost" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Войти</a></div>
+  {% endif %}
+  <form method="post" class="checkout-grid" data-checkout data-demo="{{ demo_mode|yesno:'1,0' }}" data-maps-key="{{ maps_key }}" data-pickup-list="{% url 'pickup_list' %}" data-pickup-verify="{% url 'pickup_verify' %}" data-widget-service="{% url 'cdek_widget' %}">
+    {% csrf_token %}
+    {{ form.checkout_key }}{{ form.quote }}{{ form.pickup }}
+    <input type="hidden" name="pickup_label" value="{{ picked_label }}">
+    <div class="flow checkout-fields">
+      {{ form.non_field_errors }}{{ form.checkout_key.errors }}{{ form.quote.errors }}
+      <section class="panel flow" id="contact"><h2>Контакты</h2>
+        {{ form.email.as_field_group }}{{ form.nickname.as_field_group }}
+      </section>
+      <section class="panel flow"><h2>Пункт выдачи СДЭК</h2>
+        {{ form.city.as_field_group }}
+        <p class="muted">Самовывоз из ПВЗ в России.</p>
+        <div data-picked-address class="picked" aria-live="polite">{% if picked_label %}{{ picked_label }}{% endif %}</div>
+        {{ form.pickup.errors }}
+        <button class="ghost" type="button" data-pickup-open>Выбрать пункт СДЭК</button>
+        <p class="alert error" data-pickup-error hidden role="status"></p>
+        <noscript><p>Для выбора ПВЗ включите JavaScript.</p></noscript>
+      </section>
+      <section class="panel flow" data-recipient><h2>Получатель</h2>{{ form.recipient.as_field_group }}{{ form.phone.as_field_group }}</section>
+    </div>
+    <aside class="panel flow order-summary">
+      <h2>Ваш заказ</h2>
+      {% for line in quote.lines %}
+      <div class="summary-row">
+        <div>{{ line.variant.product.name }}<span class="muted line-detail">{{ line.variant.color }} · {{ line.variant.size }} · {{ line.quantity }} шт.</span></div>
+        <strong>{{ line.gross|money }}</strong>
+      </div>
+      {% endfor %}
+      <div class="summary-row"><span>Товары</span><span>{{ quote.subtotal|money }}</span></div>
+      {% if quote.discount %}<div class="summary-row"><span>Скидка</span><span>−{{ quote.discount|money }}</span></div>{% endif %}
+      <div class="summary-row"><span>Доставка</span><span>{{ quote.delivery|money }}</span></div>
+      <div class="promo-row">{{ form.promo.as_field_group }}<button class="ghost" name="intent" value="quote" formnovalidate>Применить</button></div>
+      <div class="summary-row grand-total"><strong>Итого</strong><strong>{{ quote.total|money }}</strong></div>
+      <label class="checkbox">{{ form.terms }} Принимаю <a href="{% url 'support' %}#terms" target="_blank" rel="noopener">условия продажи и обработки данных</a></label>
+      {{ form.terms.errors }}
+      <button class="silver-button" name="intent" value="pay" data-pay>Перейти к оплате</button>
+    </aside>
+    <dialog class="pickup-dialog" data-pickup-modal aria-labelledby="pickup-title">
+      <div class="dialog-header"><h2 id="pickup-title">Пункт выдачи СДЭК</h2><button class="ghost icon" data-pickup-close type="button" aria-label="Закрыть карту">×</button></div>
+      <div data-pickup-results aria-live="polite"></div><div id="cdek-map"></div>
+    </dialog>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

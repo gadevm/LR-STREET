@@ -1,0 +1,72 @@
+html[data-theme], html[data-theme="auto"] {
+  color-scheme: dark;
+  --primary: #333940;
+  --secondary: #1b1e22;
+  --accent: #ebeef2;
+  --primary-fg: #f0f3f5;
+  --body-fg: #f0f3f5;
+  --body-bg: #15171a;
+  --body-quiet-color: #bbc1c9;
+  --body-loud-color: #fff;
+  --header-color: #f0f3f5;
+  --header-branding-color: #f0f3f5;
+  --header-bg: #101113;
+  --header-link-color: #f0f3f5;
+  --breadcrumbs-fg: #f0f3f5;
+  --breadcrumbs-link-fg: #f0f3f5;
+  --breadcrumbs-bg: #25292e;
+  --link-fg: #cbd9e7;
+  --link-hover-color: #fff;
+  --link-selected-fg: #e5ecf2;
+  --hairline-color: #353a40;
+  --border-color: #525960;
+  --darkened-bg: #202429;
+  --selected-bg: #262b31;
+  --selected-row: #252e38;
+  --button-bg: #444c56;
+  --button-hover-bg: #535f6d;
+  --default-button-bg: #485563;
+  --default-button-hover-bg: #5c6e7c;
+}
+#site-name a { display: flex; align-items: center; gap: .75rem; }
+#site-name img { border-radius: 50%; }
+#header { padding-top: max(10px, env(safe-area-inset-top)); }
+#content { overflow-wrap: anywhere; }
+.silver-admin-form { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.login .silver-admin-form, .silver-admin-workflow .silver-admin-form { display: grid; align-items: start; padding: 14px; }
+.silver-admin-form button, .silver-admin-form input[type="submit"], .silver-admin-action .button {
+  color: #f0f3f5; background: #414a55; border: 1px solid #6c7783; padding: .65rem 1rem; min-height: 42px; cursor: pointer;
+}
+.silver-kpis { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0; }
+.silver-kpis > div { background: #262a30; border: 1px solid #454c54; padding: 12px; }
+.silver-kpis strong { display: block; font-size: 1.4rem; margin-top: 5px; }
+.silver-scroll, .inline-group .tabular { overflow: auto; }
+@media (max-width: 767px) {
+  .inline-group .tabular table, .inline-group .tabular tbody { display: block; width: 100%; }
+  .inline-group .tabular thead { display: none; }
+  .inline-group .tabular tr.form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-bottom: 2px solid #424950; }
+  .inline-group .tabular td { display: block; padding: 7px; }
+  .inline-group .tabular td p, .inline-group .tabular td input:not([type="checkbox"]) { width: 100%; }
+  .inline-group .tabular td input, .silver-admin-form input, .silver-admin-form textarea { box-sizing: border-box; max-width: 100%; min-height: 40px; }
+  .inline-group .tabular td[class*="field-"]::before { display: block; color: #b8c2ce; font-size: 12px; }
+  .inline-group .tabular .field-sku::before { content: "Артикул"; }
+  .inline-group .tabular .field-color::before { content: "Цвет"; }
+  .inline-group .tabular .field-size::before { content: "Размер"; }
+  .inline-group .tabular .field-price::before { content: "Цена, ₽"; }
+  .inline-group .tabular .field-sale_price::before { content: "Цена со скидкой, ₽"; }
+  .inline-group .tabular .field-stock::before { content: "Остаток"; }
+  .inline-group .tabular .field-low_stock_threshold::before { content: "Порог малого остатка"; }
+  .inline-group .tabular .field-reserved::before { content: "Резерв"; }
+  .inline-group .tabular .field-active::before { content: "На витрине"; }
+  .inline-group .tabular .field-name::before { content: "Товар"; }
+  .inline-group .tabular .field-unit_price::before { content: "Цена, коп."; }
+  .inline-group .tabular .field-discount::before { content: "Скидка, коп."; }
+  .inline-group .tabular .field-quantity::before { content: "Количество"; }
+  .inline-group .tabular .field-photo::before { content: "Фото"; }
+  .inline-group .tabular .field-created::before { content: "Время"; }
+  .inline-group .tabular .field-actor::before { content: "Сотрудник"; }
+  .inline-group .tabular .field-action::before { content: "Действие"; }
+  .inline-group .tabular .field-detail::before { content: "Комментарий"; }
+  .inline-group .tabular tr.empty-form { display: none; }
+  select[multiple] { max-width: 100%; }
+}

@@ -1,0 +1,5 @@
+{% extends "admin/index.html" %}
+{% block content %}
+{% if request.user.is_superuser or request.user.employee.role != 'manager' %}<p class="silver-admin-action"><a class="button" href="{% url 'admin:analytics' %}">Аналитика магазина</a></p>{% endif %}
+{{ block.super }}
+{% endblock %}

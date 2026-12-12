@@ -1,0 +1,63 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101113">
+  <meta name="description" content="LR STREET — коллекция одежды. Wear your attitude.">
+  <title>{% block title %}LR STREET — Wear your attitude.{% endblock %}</title>
+  <link rel="icon" href="{% static 'silver/logo_dark.png' %}" type="image/png">
+  <link rel="stylesheet" href="{% static 'silver/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'silver/original.css' %}">
+  <link rel="stylesheet" href="{% static 'silver/shop.css' %}">
+  <script defer src="{% static 'silver/shop.js' %}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#top">К содержанию</a>
+  <header class="header">
+    <div class="shell header-layout">
+      <a class="brand" href="{% url 'home' %}" aria-label="LR STREET — на главную">
+        <img class="logo" src="{% static 'silver/logo_dark.png' %}" width="52" height="52" alt="">
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="navigation" id="navigation" aria-label="Основное меню">
+        <a href="{% url 'catalog' %}">Коллекция</a>
+        <a href="{% url 'home' %}#about">О бренде</a>
+        <a href="{% url 'support' %}">Поддержка</a>
+        <a href="{% url 'favorites' %}">Избранное</a>
+        <a href="{% url 'account' %}">Кабинет</a>
+      </nav>
+      <a class="cart" href="{% url 'cart' %}" data-dialog="cart-drawer">Корзина ({{ cart_count }})</a>
+    </div>
+  </header>
+  {% if store.maintenance %}<div class="service-bar" role="status">Магазин на техработах. Статус оформленных заказов доступен.</div>{% endif %}
+  {% if messages %}<div class="shell alerts" aria-live="polite">
+    {% for message in messages %}<p class="alert {{ message.tags }}">{{ message }}</p>{% endfor %}
+  </div>{% endif %}
+  <main id="top">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    <div class="shell footer-layout">
+      <p>© LR STREET</p>
+      <div class="footer-links">
+        <a href="{% url 'support' %}">Поддержка</a>
+        <a href="{% url 'support' %}#delivery">Доставка и возврат</a>
+        {% if store.support_telegram %}<a href="{{ store.support_telegram }}" rel="noreferrer">Telegram</a>{% endif %}
+        {% if store.support_email %}<a href="mailto:{{ store.support_email }}">Email</a>{% endif %}
+      </div>
+    </div>
+  </footer>
+  <dialog class="drawer" id="cart-drawer" aria-labelledby="cart-title">
+    <div class="dialog-wrap">
+      <div class="dialog-header"><h2 class="metal" id="cart-title">Корзина</h2>
+      <form method="dialog"><button class="ghost icon" aria-label="Закрыть корзину">×</button></form></div>
+      {% include "shop/cart_lines.html" with drawer=True %}
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% extends "shop/base.html" %}
+{% block title %}Избранное · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page flow">
+  <h1 class="metal">Избранное</h1>
+  {% if products %}{% include "shop/cards.html" %}{% else %}<p class="muted">Здесь появятся сохранённые товары.</p><a class="text-link" href="{% url 'catalog' %}">Смотреть коллекцию</a>{% endif %}
+</section>
+{% endblock %}

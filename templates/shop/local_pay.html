@@ -1,0 +1,16 @@
+{% extends "shop/base.html" %}
+{% load silver %}
+{% block title %}Тестовая оплата · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page narrower flow">
+  <h1 class="metal">Тестовая оплата</h1>
+  <div class="panel flow">
+    <p>{{ order }} · {{ order.total|money }}</p>
+    <p class="muted">Локальный адаптер. Деньги не списываются.</p>
+    <form method="post" class="actions">{% csrf_token %}
+      <button class="silver-button" name="result" value="paid">Подтвердить тестовую оплату</button>
+      <button class="ghost" name="result" value="canceled">Отменить платёж</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

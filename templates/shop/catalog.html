@@ -1,0 +1,37 @@
+{% extends "shop/base.html" %}
+{% block title %}Коллекция · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page">
+  <div class="page-heading"><h1 class="metal">Коллекция</h1></div>
+  {% if show_new or show_hit or show_sale %}
+  <nav class="tabs" aria-label="Подборки">
+    <a href="{% url 'catalog' %}" {% if not filters.collection %}aria-current="page"{% endif %}>Все</a>
+    {% if show_new %}<a href="?collection=new" {% if filters.collection == "new" %}aria-current="page"{% endif %}>Новинки</a>{% endif %}
+    {% if show_hit %}<a href="?collection=hit" {% if filters.collection == "hit" %}aria-current="page"{% endif %}>Хиты</a>{% endif %}
+    {% if show_sale %}<a href="?collection=sale" {% if filters.collection == "sale" %}aria-current="page"{% endif %}>Распродажа</a>{% endif %}
+  </nav>
+  {% endif %}
+  <button class="ghost mobile-filter" type="button" data-dialog="catalog-filters">Поиск и фильтры</button>
+  <dialog class="drawer" id="catalog-filters" aria-labelledby="filter-title">
+    <div class="dialog-wrap">
+      <div class="dialog-header"><h2 class="metal" id="filter-title">Поиск и фильтры</h2>
+        <form method="dialog"><button class="ghost icon" aria-label="Закрыть фильтры">×</button></form>
+      </div>
+      {% include "shop/filter_fields.html" %}
+    </div>
+  </dialog>
+  <details class="filter-panel" {% if filters %}open{% endif %}>
+    <summary>Поиск и фильтры</summary>
+    {% include "shop/filter_fields.html" %}
+  </details>
+  {% if products.object_list %}{% include "shop/cards.html" %}
+  {% else %}<div class="panel empty"><h2>Товары не найдены</h2><a class="text-link" href="{% url 'catalog' %}">Сбросить фильтры</a></div>{% endif %}
+  {% if page_obj.has_other_pages %}
+  <nav class="pagination" aria-label="Страницы каталога">
+    {% if page_obj.has_previous %}<a class="ghost" href="?{{ query_string }}&amp;page={{ page_obj.previous_page_number }}">Назад</a>{% endif %}
+    <span>{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="ghost" href="?{{ query_string }}&amp;page={{ page_obj.next_page_number }}">Далее</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

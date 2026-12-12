@@ -1,0 +1,32 @@
+{% extends "shop/base.html" %}
+{% load static %}
+{% block content %}
+{% if landing.banner %}<div class="service-bar">{{ landing.banner }}</div>{% endif %}
+<section class="hero" aria-labelledby="slogan">
+  <div class="hero-background" aria-hidden="true">STREET</div>
+  <div class="shell hero-content">
+    <img class="logo hero-logo" src="{% static 'silver/logo_dark.png' %}" width="380" height="380" alt="LR STREET" fetchpriority="high">
+    <h1 id="slogan">{{ landing.title }}</h1>
+    <a class="silver-button" href="{% url 'catalog' %}">Смотреть коллекцию</a>
+  </div>
+</section>
+{% if tags or categories %}
+<nav class="categories" aria-label="Разделы коллекции">
+  {% for tag in tags %}<a href="{% url 'catalog' %}?tag={{ tag.slug }}">{{ tag.name }}</a>{% endfor %}
+  {% for category in categories %}<a href="{% url 'catalog' %}?category={{ category.slug }}">{{ category.name }}</a>{% endfor %}
+</nav>
+{% endif %}
+{% if products %}
+<section id="collection" class="shell collection" aria-labelledby="collection-title" data-reveal>
+  <h2 class="metal" id="collection-title">{{ landing.collection_title }}</h2>
+  {% if landing.description %}<p class="collection-description">{{ landing.description }}</p>{% endif %}
+  {% include "shop/cards.html" %}
+</section>
+{% endif %}
+<section class="shell" id="about" aria-labelledby="manifest-title">
+  <div class="manifest" data-reveal>
+    <h2 class="metal" id="manifest-title">{{ landing.manifest|linebreaksbr }}</h2>
+    <p lang="en">LR STREET — WEAR YOUR ATTITUDE</p>
+  </div>
+</section>
+{% endblock %}

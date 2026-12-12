@@ -1,0 +1,22 @@
+{% load silver %}
+<div class="products">
+  {% for item in products %}
+  {% with variant=item|display_variant photos=item.images.all %}
+  <article class="product shop-card">
+    <a href="{% url 'product' item.slug %}" class="card-link">
+      <div class="product-image">
+        {% if photos %}
+          <img class="card-image" src="{% if photos.0.thumb %}{{ photos.0.thumb.url }}{% else %}{{ photos.0.image.url }}{% endif %}" alt="{{ photos.0.alt|default:item.name }}" loading="lazy" width="640" height="760">
+          {% if photos.1 %}<img class="card-image second" src="{% if photos.1.thumb %}{{ photos.1.thumb.url }}{% else %}{{ photos.1.image.url }}{% endif %}" alt="" loading="lazy" width="640" height="760">{% endif %}
+        {% else %}<span class="no-photo">Фото скоро</span>{% endif %}
+        <div class="product-flags">{% if item.new %}<span>NEW</span>{% endif %}{% if variant.sale_price %}<span>SALE</span>{% endif %}</div>
+      </div>
+      <h3>{{ item.name }}</h3>
+      {% if variant %}<p>{{ variant.current_price|money }} {% if variant.sale_price %}<del>{{ variant.price|money }}</del>{% endif %}
+        {% if not variant.available %}<span class="stock-note">Нет в наличии</span>{% endif %}</p>
+      {% else %}<p>Нет в наличии</p>{% endif %}
+    </a>
+  </article>
+  {% endwith %}
+  {% endfor %}
+</div>

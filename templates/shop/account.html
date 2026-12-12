@@ -1,0 +1,26 @@
+{% extends "shop/base.html" %}
+{% load silver %}
+{% block title %}Кабинет · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page narrower flow">
+  <h1 class="metal">Личный кабинет</h1>
+  <form method="post" class="panel flow">{% csrf_token %}
+    <h2>Профиль</h2><p>{{ customer.email }}</p>
+    <label>Ник в Telegram<input name="nickname" value="{{ customer.nickname }}" placeholder="@username" maxlength="33"></label>
+    <button class="ghost">Сохранить</button>
+  </form>
+  <section class="panel flow"><h2>Мои заказы</h2>
+    {% for order in orders %}<a class="summary-row" href="{% url 'order' order.access_token %}">
+      <strong>№{{ order.pk }} · {{ order.total|money }}</strong><span>{{ order.get_state_display }}</span></a>
+    {% empty %}<p class="muted">Заказов пока нет.</p>{% endfor %}
+  </section>
+  <section class="panel flow"><h2>Подписки на наличие</h2>
+    {% for subscription in subscriptions %}<div class="summary-row">
+      <span>{{ subscription.variant }}</span><a class="text-link" href="{% url 'subscription_action' 'unsubscribe' subscription.token %}">Отписаться</a></div>
+    {% empty %}<p class="muted">Активных подписок нет.</p>{% endfor %}
+  </section>
+  <div class="actions"><a class="ghost" href="{% url 'favorites' %}">Избранное</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-link">Выйти</button></form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "shop/base.html" %}
+{% block title %}Вход · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page narrower flow">
+  <h1 class="metal">Вход в кабинет</h1>
+  {% if awaiting %}
+  <form method="post" class="panel flow">{% csrf_token %}
+    <p>Введите код из письма. Он действует 10 минут.</p>
+    {{ code_form.as_p }}<button class="silver-button" name="action" value="verify">Войти</button>
+  </form>
+  {% endif %}
+  <form method="post" class="panel flow">{% csrf_token %}
+    {{ email_form.as_p }}<button class="ghost" name="action" value="send">{% if awaiting %}Отправить новый код{% else %}Получить код{% endif %}</button>
+  </form>
+</section>
+{% endblock %}

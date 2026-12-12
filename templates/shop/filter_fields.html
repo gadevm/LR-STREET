@@ -1,0 +1,13 @@
+<form method="get" class="filters">
+      {% if filters.collection %}<input type="hidden" name="collection" value="{{ filters.collection }}">{% endif %}
+      <label class="filter-search">Поиск<input type="search" name="q" value="{{ filters.q }}" placeholder="Название, категория или артикул"></label>
+      <label>Раздел<select name="section"><option value="">Все</option><option value="1" {% if filters.section == "1" %}selected{% endif %}>Верх</option><option value="2" {% if filters.section == "2" %}selected{% endif %}>Низ</option></select></label>
+      <label>Категория<select name="category"><option value="">Все</option>{% for category in categories %}<option value="{{ category.slug }}" {% if filters.category == category.slug %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></label>
+      <label>Стиль<select name="tag"><option value="">Все</option>{% for tag in tags %}<option value="{{ tag.slug }}" {% if filters.tag == tag.slug %}selected{% endif %}>{{ tag.name }}</option>{% endfor %}</select></label>
+      <label>Цвет<select name="color"><option value="">Все</option>{% for color in colors %}<option {% if filters.color == color %}selected{% endif %}>{{ color }}</option>{% endfor %}</select></label>
+      <label>Размер<select name="size"><option value="">Все</option>{% for size in sizes %}<option {% if filters.size == size %}selected{% endif %}>{{ size }}</option>{% endfor %}</select></label>
+      <label>Цена от, ₽<input type="number" min="0" name="min" value="{{ filters.min }}"></label>
+      <label>Цена до, ₽<input type="number" min="0" name="max" value="{{ filters.max }}"></label>
+      <label class="checkbox"><input type="checkbox" name="available" value="1" {% if filters.available %}checked{% endif %}> В наличии</label>
+      <div class="actions"><button class="silver-button">Показать</button><a class="text-link" href="{% url 'catalog' %}">Сбросить</a></div>
+    </form>

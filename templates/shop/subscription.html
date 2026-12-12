@@ -1,0 +1,10 @@
+{% extends "shop/base.html" %}
+{% block title %}Подписка · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page narrower flow">
+  <h1 class="metal">{% if action == "confirm" %}Подтверждение подписки{% else %}Отписка{% endif %}</h1>
+  <form method="post" class="panel flow">{% csrf_token %}<p>{{ item.name }}</p>
+    <button class="silver-button">{% if action == "confirm" %}Подтвердить email{% else %}Отписаться{% endif %}</button>
+  </form>
+</section>
+{% endblock %}

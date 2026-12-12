@@ -1,0 +1,5 @@
+{% extends "shop/base.html" %}
+{% block title %}Корзина · LR STREET{% endblock %}
+{% block content %}
+<section class="shell page narrower flow" {% if request.GET.open %}data-open-cart{% endif %}><h1 class="metal">Корзина</h1>{% include "shop/cart_lines.html" %}</section>
+{% endblock %}

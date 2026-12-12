@@ -1,0 +1,7 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<form method="post" class="silver-admin-form">{% csrf_token %}
+  <p>Новая карточка сохранится как черновик с отдельными артикулами и нулевым остатком.</p>
+  <input type="submit" value="Создать копию">
+</form>
+{% endblock %}

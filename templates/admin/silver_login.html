@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/login.css' %}">{% endblock %}
+{% block bodyclass %}login{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block content %}
+<form method="post" id="login-form" class="silver-admin-form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="form-row">{{ form.username.errors }}{{ form.username.label_tag }}{{ form.username }}</div>
+  <div class="form-row">{{ form.password.errors }}{{ form.password.label_tag }}{{ form.password }}</div>
+  <div class="form-row">{{ form.otp.errors }}{{ form.otp.label_tag }}{{ form.otp }}</div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="submit-row"><input type="submit" value="Войти"></div>
+</form>
+{% endblock %}
