@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LR STREET · Пункт выдачи</title>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;background:#f6f5f2;color:#151515;font:15px system-ui;display:flex;flex-direction:column}
+header{padding:18px 16px 10px;display:flex;align-items:center;justify-content:space-between}
+b{letter-spacing:-.05em;font-size:21px}small{font-weight:700;color:#087341}
+form,footer{display:flex;padding:10px 16px;gap:8px}input,button{padding:14px;border:0;border-radius:12px;font:inherit}
+input{flex:1;min-width:0;background:white}button{background:#151515;color:white;font-weight:600;cursor:pointer}
+#map{flex:1;min-height:280px}p{margin:4px 16px 12px;line-height:1.45}footer{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+footer button{width:100%}[hidden]{display:none}
+</style>
+<header><b>LR STREET</b><small>СДЭК / ПУНКТЫ ВЫДАЧИ</small></header>
+<form><input aria-label="Город" placeholder="Ваш город" maxlength="80" required><button>Найти</button></form>
+<p id="status" role="status">Введите город и выберите пункт на карте.</p>
+<div id="map"></div>
+<footer hidden><button id="confirm">Подтвердить пункт</button></footer>
+{{ api_key|json_script:"key" }}
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@cdek-it/widget@4.1.0/dist/cdek-widget.umd.js"></script>
+<script>
+const tg=window.Telegram?.WebApp, statusLine=document.querySelector('#status'), footer=document.querySelector('footer');
+tg?.ready(); tg?.expand();
+let widget,selection,timer,generation=0;
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ const city=document.querySelector('input').value.trim(), id=++generation;
+ footer.hidden=true; selection=null; clearTimeout(timer);
+ if(!city)return;
+ try{
+  widget?.destroy?.();
+  document.querySelector('#map').replaceChildren();
+  const Widget=window.CDEKWidget?.default||window.CDEKWidget;
+  statusLine.textContent='Загружаем пункты…';
+  timer=setTimeout(()=>statusLine.textContent='Карта не загрузилась. Повторите поиск или обратитесь в поддержку.',18000);
+  widget=new Widget({root:'map',from:null,goods:[],apiKey:JSON.parse(document.querySelector('#key').textContent),
+   servicePath:location.origin+'/pickup/offices/',defaultLocation:city+', Россия',fixBounds:'country',
+   hideDeliveryOptions:{door:true,office:false},forceFilters:{type:'PVZ'},hideFilters:{type:true},
+   onReady:()=>{if(id===generation){clearTimeout(timer);statusLine.textContent='Нажмите на метку и выберите пункт.'}},
+   onChoose:(type,tariff,point)=>{
+    if(!point?.code||id!==generation)return;
+    clearTimeout(timer);selection={code:point.code,city:point.location?.city||point.city||city};
+    statusLine.textContent=point.code+' · '+(point.address||point.location?.address||city);footer.hidden=false;
+   }});
+ }catch{clearTimeout(timer);statusLine.textContent='Не удалось открыть карту. Повторите поиск.'}
+};
+document.querySelector('#confirm').onclick=()=>{
+ if(!tg||!selection||tg.platform==='unknown'){
+  statusLine.textContent='Откройте карту кнопкой в чате Telegram.';return;
+ }
+ tg.sendData(JSON.stringify(selection));
+};
+</script>
+</html>

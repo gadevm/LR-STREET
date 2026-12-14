@@ -465,3 +465,23 @@ class BotReceipt(models.Model):
     delivered = models.BooleanField(default=False)
     refunded = models.BooleanField(default=False)
     created = models.DateTimeField(auto_now_add=True)
+
+
+class StoreChat(models.Model):
+    uid = models.BigIntegerField(primary_key=True)
+    cart = models.JSONField(default=dict)
+    favorites = models.ManyToManyField(Product, blank=True)
+    promo = models.CharField(max_length=40, blank=True)
+    step = models.CharField(max_length=80, blank=True)
+    draft = models.JSONField(default=dict)
+    search = models.CharField(max_length=80, blank=True)
+    updated = models.DateTimeField(auto_now=True)
+
+
+class StoreSale(models.Model):
+    order = models.OneToOneField(Order, on_delete=models.PROTECT)
+    buyer = models.ForeignKey(StoreChat, on_delete=models.PROTECT)
+    checkout = models.CharField(max_length=255, blank=True)
+    tg_charge = models.CharField(max_length=255, unique=True, null=True)
+    provider_charge = models.CharField(max_length=255, unique=True, null=True)
+    refund_requested = models.BooleanField(default=False)

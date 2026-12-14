@@ -118,7 +118,7 @@ def get_previous_order(key, session_key):
 
 
 @transaction.atomic
-def reserve_order(cart, data, pickup, *, key, session_key, customer=None):
+def reserve_order(cart, data, pickup, *, key, session_key, customer=None, notify_email=True):
     existing = get_previous_order(key, session_key)
     if existing:
         return existing
@@ -174,6 +174,8 @@ def reserve_order(cart, data, pickup, *, key, session_key, customer=None):
         variant.save(update_fields=["reserved"])
         inventory_events(variant, before)
     OrderLog.objects.create(order=order, action="Оформлен")
+    if not notify_email:
+        return order
     queue(f"order:{order.pk}:created:email", "email", order.email, {
         "subject": f"{order} · LR STREET",
         "text": f"{order} ожидает оплаты. Статус заказа: {providers.order_url(order)}",

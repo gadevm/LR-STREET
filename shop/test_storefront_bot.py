@@ -13,6 +13,9 @@ class StoreTests(TestCase):
         self.item = BotFile.objects.create(title="Файл", file_id="abc", listed=True, stars=25)
 
     def send(self, text="", uid=22, **kwargs):
+        if ":" in text:
+            return self.bot.handle({"callback_query": {"id": "test", "data": text, "from": {"id": uid},
+                                    "message": {"chat": {"type": "private", "id": uid}}}})
         self.bot.handle({"message": {"from": {"id": uid}, "chat": {"type": "private", "id": uid},
                                      "text": text, **kwargs}})
 
@@ -61,7 +64,7 @@ class StoreTests(TestCase):
         Variant.objects.create(product=p, sku="x", price=15000, sale_price=12000, stock=2, color="Белый")
         self.send(f"item:{p.pk}")
         self.assertIn("120 ₽", self.api.call_args.kwargs["text"])
-        self.assertIn("/catalog/product/hoodie/", str(self.api.call_args.kwargs["reply_markup"]))
+        self.assertIn("add:", str(self.api.call_args.kwargs["reply_markup"]))
         self.assertEqual(self.api.call_args.args[0], "sendMessage")
 
     def test_disabled(self):
