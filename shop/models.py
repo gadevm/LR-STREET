@@ -441,3 +441,27 @@ class LocalDelivery(models.Model):
     recipient = models.CharField(max_length=254)
     body = models.JSONField(default=dict)
     created = models.DateTimeField(auto_now_add=True)
+
+
+class BotFile(models.Model):
+    title = models.CharField(max_length=32)
+    stars = models.PositiveIntegerField()
+    file_id = models.TextField()
+    listed = models.BooleanField(default=False)
+
+
+class BotInvoice(models.Model):
+    buyer = models.BigIntegerField()
+    item = models.ForeignKey(BotFile, on_delete=models.PROTECT)
+    stars = models.PositiveIntegerField()
+    payload = models.CharField(max_length=64, unique=True, default=guest_token)
+    checkout = models.CharField(max_length=255, blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+
+
+class BotReceipt(models.Model):
+    invoice = models.OneToOneField(BotInvoice, on_delete=models.PROTECT)
+    charge = models.CharField(max_length=255, unique=True)
+    delivered = models.BooleanField(default=False)
+    refunded = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)

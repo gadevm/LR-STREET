@@ -1,0 +1,13 @@
+services:
+  storefront_bot:
+    image: lr-street:telegram
+    command: ["python", "manage.py", "storefront_bot"]
+    env_file: [.env, .env.bot]
+    environment:
+      MEDIA_ROOT: /data/media
+    volumes:
+      - media:/data/media:ro
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
